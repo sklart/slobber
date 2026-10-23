@@ -408,12 +408,19 @@ public class Slobber implements Container {
         return findRandom(types, slobs);
     }
 
+    // A random blob of one of allowedContentTypes from slobs, or null if
+    // none is found in 100 tries. Slobs without any keys are skipped.
     public Slob.Blob findRandom(Set<String> allowedContentTypes, Slob[] slobs) {
-        if (slobs.length > 0) {
+        List<Slob> nonEmpty = new ArrayList<Slob>(slobs.length);
+        for (Slob slob : slobs) {
+            if (slob.size() > 0) {
+                nonEmpty.add(slob);
+            }
+        }
+        if (!nonEmpty.isEmpty()) {
             for (int i = 0; i < 100; i++) {
-                Slob slob = slobs[random.nextInt(slobs.length)];
-                int size = slob.size();
-                Slob.Blob blob = slob.get(random.nextInt(size));
+                Slob slob = nonEmpty.get(random.nextInt(nonEmpty.size()));
+                Slob.Blob blob = slob.get(random.nextInt(slob.size()));
                 String contentType = blob.getContentType();
                 ContentTypeParser ctParser = new ContentTypeParser(contentType);
                 String parsedContentType = ctParser.getType();
